@@ -5,10 +5,11 @@ A compact version for AI assistants is in [AGENTS.md](AGENTS.md).
 
 ## What this is
 
-Six standalone Python scripts for Blender 5.3, run from Blender's Text Editor
-(**Run Script**). They are not an add-on: there is no `bl_info`, no extension
-manifest and nothing to install. Each script runs once and registers nothing:
-no operators, no menu entries, no redo panel. Settings are constants at the
+Thirty-eight standalone Python scripts for Blender 5.3, run from Blender's
+Text Editor (**Run Script**). They are not an add-on: there is no `bl_info`,
+no extension manifest and nothing to install. Each script runs once and
+registers nothing: no operators, no menu entries, no redo panel. The one
+exception is `apply_mirror.py` (see [The MFTK scripts](#the-mftk-scripts)). Settings are constants at the
 top of each file. There are no releases; people copy scripts from the
 repository.
 
@@ -34,6 +35,7 @@ licensed GPL-3.0-or-later. It is not a fork.
 | `scripts/proxy_setup.py` | Adds the "PROXY_Setup" Geometry Nodes modifier (runs top to bottom). |
 | `scripts/quad_fill.py` | `quad_fill()`: fills selected holes with quads, picking reduction patterns from the side edge counts. |
 | `scripts/rotate_view.py` | `rotate_view()`: rolls the 3D Viewport. |
+| `scripts/*.py` (the other 31) | The MFTK modeling, selection, modifier and lattice tools; see [The MFTK scripts](#the-mftk-scripts) and the README table. |
 | `tests/run_tests.py` | Test suite, run inside background Blender. |
 | `tests/compare.py` | Diffs two `run_tests.py --json` result files. |
 | `manifest.json` | Name and supported Blender version. Read by CI and the Blender badge. |
@@ -56,6 +58,33 @@ Every script follows the same shape; keep it when adding one:
    an active mesh), calls the function once and prints a one-line result.
 5. Nothing is registered: no operator classes, no menu entries, no handlers.
    The tests check this.
+
+### The MFTK scripts
+
+31 scripts were added later from the author's MFTK toolkit. They follow a
+slightly different shape, kept as it is:
+
+- A settings block at the top whose comments give each setting's range and default.
+- A core function named after the file (for example `apply_booleans()`,
+  `create_cross_loop_cuts()`) that returns `(success, message)`.
+- `main()` checks the mode, calls it and passes the message to
+  `show_result()`, which prints it and shows a small popup.
+
+Exceptions to know about:
+
+- `apply_mirror.py` registers a modal operator
+  (`VIEW3D_OT_clickable_mirror_gizmo`) to draw clickable axis buttons, and
+  needs a 3D Viewport. It's the only script that registers anything.
+- `origin_to_selection.py` and `radial_connection_reduction.py` override the
+  context with the first 3D Viewport, so they need one open.
+- `circular_inset.py` and `inset_octagonal.py` call LoopTools operators and
+  fail without that add-on.
+- `switch_to_edit_mode.py` only prints, no popup.
+
+The tests only load these scripts (load without errors, SPDX line, nothing
+registered on load); their core functions were smoke-tested by hand in
+background Blender 5.3 when they were added, except the five above that need
+a viewport or LoopTools.
 
 ## The scripts
 
@@ -160,7 +189,7 @@ Finds the first 3D Viewport in the current window and calls
 blender -b --factory-startup --python-exit-code 1 --python tests/run_tests.py
 ```
 
-Exit code 0 and `7 tests, 0 failure(s)` means pass. Use a scratch profile so
+Exit code 0 and `8 tests, 0 failure(s)` means pass. Use a scratch profile so
 your own Blender settings and add-ons are never involved:
 
 ```bash
