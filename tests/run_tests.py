@@ -443,8 +443,31 @@ def test_quad_fill():
     results["quad_fill"] = out
 
 
+# --- every script -----------------------------------------------------------
+
+def test_all_scripts_load():
+    """Every script loads in this Blender without errors (imports, settings,
+    function definitions) and registers nothing just by being loaded."""
+    names = sorted(f for f in os.listdir(ARGS.scripts) if f.endswith(".py"))
+    check("all scripts found", len(names) >= 38, f"{len(names)} scripts")
+    for name in names:
+        reset_scene()
+        before = {cls for cls in dir(bpy.types)}
+        try:
+            load_functions(name)
+        except Exception as e:
+            check(f"{name} loads", False, f"{type(e).__name__}: {e}")
+            continue
+        with open(os.path.join(ARGS.scripts, name), encoding="utf-8") as f:
+            first_line = f.readline().strip()
+        check(f"{name} SPDX line", first_line == "# SPDX-License-Identifier: GPL-3.0-or-later", first_line)
+        added = {cls for cls in dir(bpy.types)} - before
+        check(f"{name} registers nothing on load", not added, str(added))
+    results["all_scripts"] = names
+
+
 TESTS = [test_rotate_z_90, test_grid_circle, test_gn_simple_deform, test_uv_channels,
-         test_proxy_setup, test_rotate_view, test_quad_fill]
+         test_proxy_setup, test_rotate_view, test_quad_fill, test_all_scripts_load]
 
 
 def main():
